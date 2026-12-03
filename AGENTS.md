@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓库是 caffrey-prd-plus：给产品经理用的中文 PRD 技能包，含 `caffrey-prd-plus`（写 PRD）和 `caffrey-test-runner`（执行测试）两个技能。
+本仓库是 caffrey-prd-plus：给产品经理用的中文 PRD 技能包，含 `caffrey-prd-plus`（写 PRD）、`caffrey-prototype`（交互原型）和 `caffrey-test-runner`（执行测试）三个技能。
 
 适用于 Claude、Codex、Cursor、Grok 等任何在本仓库工作的 Agent。用户电脑上唯一的工作目录是 `~/Projects/Caffrey-PRD/caffrey-prd-plus`，不要另建克隆。
 

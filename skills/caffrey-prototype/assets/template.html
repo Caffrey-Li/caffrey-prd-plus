@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【需求名称】交互原型 v1.0</title>
+<!--
+  caffrey-prototype 交互原型模板。整份文件分两块：
+  1. 框架（样式 + 运行脚本）：“框架开始”到“框架结束”之间的内容不要修改。
+  2. 原型内容：最后一个 <script> 里的 Prototype({...}) 配置，按需求替换。
+  写法说明见技能目录 references/interaction.md 和 references/testability.md。
+-->
+<style>
+/* ===== 框架开始：样式 ===== */
+:root{--primary:#2E7D6B;--primary-weak:#E6F2EF;--danger:#D83931;--text:#1F2329;--text-2:#646A73;--text-3:#86909C;--text-4:#A9AEB8;--line:#EEEFF1;--border:#C9CDD4;--bg:#F5F6F7;--card:#FFFFFF;--fill:#F2F3F5;--ph:#E8EAED}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#E9EBEE;color:var(--text);font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.proto{display:flex;gap:24px;align-items:flex-start;justify-content:center;padding:16px;flex-wrap:wrap}
+.side{width:260px;display:flex;flex-direction:column;gap:12px;position:sticky;top:16px}
+.scenarios{background:#fff;border:1px dashed var(--border);border-radius:8px;padding:10px 14px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.scenarios h2{margin:0 0 2px;font-size:12px;color:var(--text-2)}
+.scenarios label{display:flex;align-items:center;gap:6px}
+.device-wrap{position:relative}
+.device{position:relative;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px #D9DCE1}
+.device.phone{width:390px;height:844px;border-radius:20px}
+.device.desktop{width:1440px;height:900px;border-radius:8px;transform-origin:top left}
+.proto-error{background:#FDECEC;color:var(--danger);border-radius:8px;padding:8px 12px;font-size:12px;white-space:pre-wrap}
+/* 手机 / 小程序 */
+.navbar{flex:none;height:52px;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--line)}
+.navbar h1{margin:0;font-size:17px;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-back{position:absolute;left:4px;top:4px;width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.capsule{position:absolute;right:8px;top:12px;width:87px;height:30px;border:1px solid #E5E6EB;border-radius:15px;display:flex;align-items:center;justify-content:space-around;font-size:16px;color:#1F2329}
+.body{flex:1;overflow-y:auto;position:relative}
+.tabbar{flex:none;height:56px;background:#fff;border-top:1px solid var(--line);display:flex}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--text-3)}
+.tabbar a::before{content:"";width:20px;height:20px;border-radius:6px;border:1.8px solid currentColor}
+.tabbar a[aria-current="page"]{color:var(--primary);font-weight:600}
+/* 电脑 / 后台 */
+.d-top{flex:none;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;font-size:16px;font-weight:600}
+.d-main{flex:1;display:flex;min-height:0}
+.d-side{width:208px;background:#fff;border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:4px}
+.d-side a{height:40px;display:flex;align-items:center;padding:0 16px;border-radius:8px;color:var(--text-2)}
+.d-side a[aria-current="page"]{background:var(--primary-weak);color:var(--primary);font-weight:600}
+.d-content{flex:1;overflow:auto;padding:24px}
+.d-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.d-head h1{margin:0;font-size:20px}
+.d-back{height:32px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer}
+/* 弹窗、提示、加载 */
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20}
+.mask.sheet{align-items:flex-end}
+.dialog{width:300px;max-height:80%;overflow:auto;background:#fff;border-radius:12px;padding:20px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.desktop .dialog{width:480px}
+.mask.sheet .dialog{width:100%;border-radius:16px 16px 0 0}
+.dialog h2{margin:0;font-size:17px;text-align:center}
+.toast{position:absolute;left:50%;top:45%;transform:translateX(-50%);max-width:80%;background:rgba(0,0,0,.75);color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;z-index:30;text-align:center}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:25;background:rgba(255,255,255,.4)}
+.loading span{background:rgba(0,0,0,.75);color:#fff;border-radius:8px;padding:12px 18px;font-size:14px}
+/* 通用组件：页面内容可直接用 */
+.section{background:#fff;padding:12px 16px}
+.card{background:#fff;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.list{list-style:none;margin:0;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:var(--text-2);font-size:12px}
+.hint{color:var(--text-3);font-size:12px}
+.price{color:var(--primary);font-weight:600}
+.tag{display:inline-block;font-size:11px;line-height:20px;padding:0 8px;border-radius:4px;background:var(--fill);color:#4E5969}
+.ph{background:var(--ph);color:var(--text-3);display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px}
+.btn{height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--border);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.block{width:100%}
+.btn:disabled{background:var(--fill);border-color:var(--fill);color:var(--text-4);cursor:not-allowed}
+.desktop .btn{height:36px;border-radius:8px;padding:0 16px}
+.chip{height:32px;border:none;border-radius:16px;background:var(--fill);padding:0 10px;font-size:13px}
+.chip:disabled{color:var(--text-4);background:#F7F8FA}
+.field{display:flex;flex-direction:column;gap:6px;padding:10px 0}
+.field>label{font-size:14px}
+.field input,.field select,.field textarea{height:44px;border:1px solid var(--border);border-radius:8px;padding:0 12px;background:#fff}
+.field textarea{height:96px;padding:10px 12px;resize:none}
+.field [aria-invalid="true"]{border-color:var(--danger)}
+.field-err{margin:0;color:var(--danger);font-size:12px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.switch input{width:40px;height:22px;accent-color:var(--primary)}
+.empty{padding:48px 16px;text-align:center;color:var(--text-2);display:flex;flex-direction:column;gap:12px;align-items:center}
+.placeholder{padding:48px 16px;text-align:center;color:var(--text-3);display:flex;flex-direction:column;gap:16px;align-items:center}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#646A73;color:#fff;font-size:10px;font-weight:600;vertical-align:middle;margin-left:4px}
+body.hide-num .num{display:none}
+/* ===== 框架结束：样式 ===== */
+
+/* 原型自己的样式写在这里 */
+</style>
+</head>
+<body>
+<div class="proto">
+  <aside class="side">
+    <div id="console-tools"></div>
+    <section class="scenarios" aria-label="演示数据" id="scenarios"></section>
+    <div class="proto-error" id="proto-error" hidden></div>
+  </aside>
+  <div class="device-wrap" id="device-wrap"><div class="device" id="device"></div></div>
+</div>
+<script>
+/* ===== 框架开始：运行脚本，不要修改 ===== */
+(function () {
+  var clone = function (o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); };
+  var esc = function (v) {
+    return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  function showError(msg) {
+    var box = document.getElementById('proto-error');
+    box.hidden = false;
+    box.textContent = (box.textContent ? box.textContent + '\n' : '原型脚本出错：\n') + msg;
+  }
+  window.addEventListener('error', function (e) { showError(e.message); });
+
+  window.Prototype = function (cfg) {
+    var P = { s: null, stack: [], modal: null, cfg: cfg, esc: esc };
+    var device = document.getElementById('device');
+    var kind = cfg.device || 'phone';                 // phone / miniprogram / desktop
+    var scenarios = cfg.scenarios || { 'default': '默认数据' };
+    var keys = Object.keys(scenarios);
+    var scenario = new URLSearchParams(location.search).get('scenario');
+    if (keys.indexOf(scenario) < 0) scenario = keys[0];
+
+    function initState() {
+      var data = typeof cfg.data === 'function' ? cfg.data(scenario) : (cfg.data || {});
+      P.s = Object.assign(clone(cfg.state || {}), { scenario: scenario, data: clone(data) });
+    }
+    function screenOf(name) {
+      var sc = cfg.screens[name];
+      if (!sc) throw new Error('未定义页面：' + name);
+      return sc;
+    }
+
+    // ---------- 页面内容里可用的工具 ----------
+    P.n = function (k) { return '<span class="num" aria-hidden="true">' + esc(k) + '</span>'; };
+    P.sel = function (a, b) { return String(a) === String(b) ? ' selected' : ''; };
+    P.chk = function (v) { return v ? ' checked' : ''; };
+    P.dis = function (v) { return v ? ' disabled' : ''; };
+    P.cur = function () { return P.stack[P.stack.length - 1]; };
+    // 页面的 params 是默认参数：从目录直接打开、或跳转时没带参数，都用它
+    function withDefaults(name, params) { return Object.assign(clone(screenOf(name).params || {}), params || {}); }
+    P.go = function (name, params) { P.stack.push({ name: name, params: withDefaults(name, params) }); enter(); };
+    P.replace = function (name, params) { P.stack[P.stack.length - 1] = { name: name, params: withDefaults(name, params) }; enter(); };
+    P.tab = function (name) { P.stack = [{ name: name, params: withDefaults(name) }]; enter(); };
+    P.back = function () { if (P.stack.length > 1) { P.stack.pop(); P.modal = null; render(); } };
+    P.open = function (id, params) {
+      if (!cfg.modals || !cfg.modals[id]) throw new Error('未定义弹窗：' + id);
+      P.modal = { id: id, params: params || {} }; render();
+    };
+    P.close = function () { P.modal = null; render(); };
+    P.toast = function (msg, ms) {
+      P._toastMsg = msg;
+      var t = document.getElementById('proto-toast');
+      if (t) { t.textContent = msg; t.hidden = false; }
+      clearTimeout(P._toast);
+      P._toast = setTimeout(function () {
+        P._toastMsg = '';
+        var t2 = document.getElementById('proto-toast');
+        if (t2) t2.hidden = true;
+      }, ms || 2000);
+    };
+    P.wait = function (fn, ms, text) {
+      var l = document.getElementById('proto-loading');
+      l.querySelector('span').textContent = text || '加载中…';
+      l.hidden = false;
+      setTimeout(function () { l.hidden = true; if (fn(P.s, P) !== false) render(); }, ms === undefined ? 800 : ms);
+    };
+    P.validate = function (scope) {
+      var root = typeof scope === 'string' ? device.querySelector(scope) : (scope || device);
+      var ok = true, first = null;
+      root.querySelectorAll('input,select,textarea').forEach(function (f) {
+        if (f.disabled || f.type === 'hidden' || f.type === 'radio') return;
+        var v = f.type === 'checkbox' ? (f.checked ? '1' : '') : f.value.trim();
+        var msg = '';
+        if (f.required && !v) msg = f.dataset.msgRequired || ('请填写' + labelOf(f));
+        else if (v && f.minLength > 0 && v.length < f.minLength) msg = f.dataset.msgLength || (labelOf(f) + '至少 ' + f.minLength + ' 个字');
+        else if (v && f.dataset.pattern && !new RegExp(f.dataset.pattern).test(v)) msg = f.dataset.msgPattern || (labelOf(f) + '格式不正确');
+        showFieldError(f, msg);
+        if (msg) { ok = false; first = first || f; }
+      });
+      if (first) first.focus();
+      return ok;
+    };
+    function labelOf(f) {
+      var l = f.labels && f.labels[0];
+      return (l ? l.textContent : (f.getAttribute('aria-label') || f.placeholder || '')).replace(/\s+/g, '');
+    }
+    function showFieldError(f, msg) {
+      var box = f.closest('.field') || f.parentElement;
+      var el = box.querySelector('.field-err');
+      if (!el) { el = document.createElement('p'); el.className = 'field-err'; el.setAttribute('role', 'alert'); box.appendChild(el); }
+      el.textContent = msg; el.hidden = !msg;
+      f.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    }
+    function setPath(obj, path, value) {
+      var parts = path.split('.'), o = obj;
+      for (var i = 0; i < parts.length - 1; i++) { o = o[parts[i]] = o[parts[i]] || {}; }
+      o[parts[parts.length - 1]] = value;
+    }
+
+    // ---------- 渲染 ----------
+    function enter() {
+      P.modal = null;
+      var c = P.cur(), sc = screenOf(c.name);
+      if (sc.onEnter) sc.onEnter(P.s, c.params, P);
+      render();
+    }
+    function tabsHtml(cur) {
+      var tabs = cfg.tabs || [];
+      if (!tabs.length || !cur.tab) return '';
+      var items = tabs.map(function (t) {
+        return '<a href="#/' + esc(t.screen) + '" data-tab="' + esc(t.screen) + '"' +
+          (t.label === cur.tab ? ' aria-current="page"' : '') + '>' + esc(t.label) + '</a>';
+      }).join('');
+      return kind === 'desktop'
+        ? '<nav class="d-side" aria-label="左侧导航">' + items + '</nav>'
+        : '<nav class="tabbar" aria-label="底部标签栏">' + items + '</nav>';
+    }
+    function render() {
+      var c = P.cur(), sc = screenOf(c.name);
+      var old = document.getElementById('proto-body');
+      var keepScroll = old && old.dataset.screen === c.name ? old.scrollTop : 0;
+      var body = sc.render(P.s, c.params, P);
+      var back = P.stack.length > 1;
+      var html;
+      if (kind === 'desktop') {
+        html = '<header class="d-top">' + esc(cfg.product || cfg.name) + '</header><div class="d-main">' + tabsHtml(sc) +
+          '<main class="d-content" id="proto-body" data-screen="' + esc(c.name) + '"><div class="d-head">' +
+          (back ? '<button type="button" class="d-back" data-back>返回</button>' : '') +
+          '<h1>' + esc(sc.title) + '</h1></div>' + body + '</main></div>';
+      } else {
+        html = '<header class="navbar">' +
+          (back ? '<button type="button" class="nav-back" data-back aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : '') +
+          '<h1>' + esc(sc.title) + '</h1>' +
+          (kind === 'miniprogram' ? '<span class="capsule" aria-hidden="true"><span>···</span><span>◎</span></span>' : '') +
+          '</header><main class="body" id="proto-body" data-screen="' + esc(c.name) + '">' + body + '</main>' + tabsHtml(sc);
+      }
+      if (P.modal) {
+        var m = cfg.modals[P.modal.id];
+        html += '<div class="mask' + (m.sheet ? ' sheet' : '') + '"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="proto-dlg-title">' +
+          '<h2 id="proto-dlg-title">' + esc(m.title) + '</h2>' + m.render(P.s, P.modal.params, P) + '</div></div>';
+      }
+      html += '<div class="toast" id="proto-toast" role="status"' + (P._toastMsg ? '>' + esc(P._toastMsg) : ' hidden>') + '</div><div class="loading" id="proto-loading" hidden><span></span></div>';
+      device.innerHTML = html;
+      var nb = document.getElementById('proto-body');
+      if (keepScroll) nb.scrollTop = keepScroll;
+      history.replaceState(null, '', location.pathname + location.search + '#/' + c.name);
+      if (P._nav) P._nav.forEach(function (a) { a.setAttribute('aria-current', a.dataset.k === c.name ? 'page' : 'false'); });
+    }
+
+    // ---------- 事件 ----------
+    function act(name, el) {
+      var fn = cfg.actions && cfg.actions[name];
+      if (!fn) throw new Error('未定义操作：' + name);
+      if (fn(P.s, el, P) !== false) render();
+    }
+    device.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-go],[data-back],[data-tab],[data-open],[data-close],[data-action]');
+      if (!t || t.disabled || !device.contains(t)) return;
+      if (t.matches('input,select,textarea')) return;          // 表单控件在 change 事件里处理
+      e.preventDefault();
+      var params = Object.assign({}, t.dataset);
+      if ('back' in t.dataset) return P.back();
+      if (t.dataset.go) return P.go(t.dataset.go, params);
+      if (t.dataset.tab) return P.tab(t.dataset.tab);
+      if (t.dataset.open) return P.open(t.dataset.open, params);
+      if ('close' in t.dataset) return P.close();
+      if (t.dataset.action) return act(t.dataset.action, t);
+    });
+    device.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.bind) setPath(P.s, t.dataset.bind, t.type === 'checkbox' ? t.checked : t.value);
+      if (t.dataset && t.dataset.action) act(t.dataset.action, t);
+    });
+    device.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.bind && t.type !== 'checkbox') setPath(P.s, t.dataset.bind, t.value);
+      if (t.getAttribute && t.getAttribute('aria-invalid') === 'true') showFieldError(t, '');
+    });
+
+    // ---------- 左侧：原型说明（评审用，测试工具看不到）和演示数据（测试可用） ----------
+    function buildConsole() {
+      var host = document.getElementById('console-tools');
+      var root = host.attachShadow({ mode: 'closed' });
+      var pages = Object.keys(cfg.screens).filter(function (k) { return !cfg.screens[k].hidden; }).map(function (k) {
+        var sc = cfg.screens[k];
+        return '<a href="#/' + esc(k) + '" data-k="' + esc(k) + '">' + esc(sc.title) + (sc.code ? '（' + esc(sc.code) + '）' : '') + (sc.placeholder ? ' · 占位' : '') + '</a>';
+      }).join('');
+      root.innerHTML = '<style>:host{display:block}.box{background:#fff;border:1px dashed #C9CDD4;border-radius:8px;padding:12px 14px;font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1F2329;display:flex;flex-direction:column;gap:8px}' +
+        'h2{margin:0;font-size:14px}h3{margin:4px 0 0;font-size:12px;color:#646A73}.m{color:#86909C;font-size:12px;margin:0}nav{display:flex;flex-direction:column}nav a{padding:2px 0;color:#1F2329;text-decoration:none}nav a[aria-current=page]{color:' + getComputedStyle(document.documentElement).getPropertyValue('--primary') + ';font-weight:600}' +
+        'label{display:flex;align-items:center;gap:6px}button{height:28px;border:1px solid #C9CDD4;border-radius:6px;background:#fff;cursor:pointer;font:inherit}</style>' +
+        '<div class="box"><h2>' + esc(cfg.name) + ' 交互原型 ' + esc(cfg.version || 'v1.0') + '</h2>' +
+        '<p class="m">' + esc(cfg.source || '未经 PRD 梳理') + '</p><p class="m">示例数据，仅供示意 · 主色为示意</p>' +
+        '<h3>页面</h3><nav>' + pages + '</nav>' +
+        '<label><input type="checkbox" id="num" checked> 显示规则编号</label><button type="button" id="reset">重置原型</button>' +
+        (cfg.notes ? '<h3>说明</h3><p class="m">' + esc(cfg.notes) + '</p>' : '') + '</div>';
+      P._nav = Array.prototype.slice.call(root.querySelectorAll('nav a'));
+      root.addEventListener('click', function (e) {
+        var a = e.target.closest('a[data-k]');
+        if (a) { e.preventDefault(); P.tab(a.dataset.k); }
+        if (e.target.id === 'reset') { initState(); P.tab(cfg.start); }
+      });
+      root.getElementById('num').addEventListener('change', function (e) {
+        document.body.classList.toggle('hide-num', !e.target.checked);
+      });
+    }
+    function buildScenarios() {
+      var box = document.getElementById('scenarios');
+      if (keys.length < 2) { box.hidden = true; return; }
+      box.innerHTML = '<h2>演示数据</h2>' + keys.map(function (k) {
+        return '<label><input type="radio" name="proto-scenario" value="' + esc(k) + '"' + (k === scenario ? ' checked' : '') + '> ' + esc(scenarios[k]) + '</label>';
+      }).join('');
+      box.addEventListener('change', function (e) {
+        if (e.target.name !== 'proto-scenario') return;
+        scenario = e.target.value; initState(); P.modal = null;
+        var c = P.cur(), sc = screenOf(c.name);
+        if (sc.onEnter) sc.onEnter(P.s, c.params, P);
+        render();
+      });
+    }
+    function fitDesktop() {
+      if (kind !== 'desktop') return;
+      var s = Math.max(0.5, Math.min(1, (window.innerWidth - 340) / 1440));
+      device.style.transform = 'scale(' + s + ')';
+      var wrap = document.getElementById('device-wrap');
+      wrap.style.width = 1440 * s + 'px'; wrap.style.height = 900 * s + 'px';
+    }
+
+    device.className = 'device ' + (kind === 'desktop' ? 'desktop' : 'phone');
+    initState();
+    buildConsole();
+    buildScenarios();
+    fitDesktop();
+    window.addEventListener('resize', fitDesktop);
+    window.addEventListener('hashchange', function () {
+      var m = location.hash.match(/^#\/(.+)$/);
+      if (m && cfg.screens[m[1]] && m[1] !== P.cur().name) P.tab(m[1]);
+    });
+    var h = location.hash.match(/^#\/(.+)$/);
+    P.tab(h && cfg.screens[h[1]] ? h[1] : cfg.start);
+    window.__PROTO__ = P;
+    return P;
+  };
+})();
+/* ===== 框架结束 ===== */
+</script>
+<script>
+/* ===== 原型内容：按需求替换下面的配置 ===== */
+Prototype({
+  name: '【需求名称】',
+  version: 'v1.0',
+  source: '依据：【需求名称】PRD v1.0',          // 没有 PRD 时写“未经 PRD 梳理”
+  device: 'phone',                               // phone / miniprogram / desktop
+  start: 'list',
+  tabs: [{ label: '首页', screen: 'home' }, { label: '订单', screen: 'list' }],
+  scenarios: { 'default': '默认数据', empty: '没有订单' },
+  data: function (scenario) {
+    return { orders: scenario === 'empty' ? [] : [
+      { id: 'A001', title: '示例商品 A', price: 99, status: '待付款' },
+      { id: 'A002', title: '示例商品 B', price: 158, status: '已完成' }
+    ] };
+  },
+  state: { form: { name: '' } },
+  screens: {
+    home: {
+      title: '首页', tab: '首页', placeholder: true,
+      render: function () { return '<div class="placeholder"><p>首页（占位，不属于本需求）</p></div>'; }
+    },
+    list: {
+      title: '订单列表', code: 'F-01', tab: '订单',
+      render: function (s, p, P) {
+        if (!s.data.orders.length) return '<div class="empty"><p>暂无订单</p></div>';
+        return '<ul class="list" aria-label="订单">' + s.data.orders.map(function (o) {
+          return '<li class="card" data-go="detail" data-id="' + o.id + '"><div class="between"><strong>' + P.esc(o.title) + '</strong><span class="tag">' + o.status + '</span></div><span class="price">¥' + o.price + '</span></li>';
+        }).join('') + '</ul>';
+      }
+    },
+    detail: {
+      title: '订单详情', code: 'F-02',
+      params: { id: 'A001' },                      // 从目录直接打开时用的示例参数
+      render: function (s, p, P) {
+        var o = s.data.orders.filter(function (x) { return x.id === p.id; })[0];
+        if (!o) return '<div class="empty"><p>当前演示数据中没有这个订单</p></div>';
+        return '<div class="section"><p>' + P.esc(o.title) + ' ' + P.n('①') + '</p><p class="price">¥' + o.price + '</p></div>' +
+          '<div class="section"><button type="button" class="btn primary block" data-open="remark">添加备注</button></div>';
+      }
+    }
+  },
+  modals: {
+    remark: {
+      title: '添加备注',
+      render: function (s, p, P) {
+        return '<div class="field"><label for="remark">备注</label><input id="remark" maxlength="20" required data-msg-required="请输入备注" data-bind="form.name" value="' + P.esc(s.form.name) + '"></div>' +
+          '<div class="row"><button type="button" class="btn" data-close style="flex:1">取消</button><button type="button" class="btn primary" data-action="saveRemark" style="flex:1">保存</button></div>';
+      }
+    }
+  },
+  actions: {
+    saveRemark: function (s, el, P) {
+      if (!P.validate('.dialog')) return false;
+      P.close(); P.toast('保存成功');
+      return false;
+    }
+  }
+});
+</script>
+</body>
+</html>

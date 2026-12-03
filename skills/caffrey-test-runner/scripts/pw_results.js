@@ -64,21 +64,29 @@ const p0 = rows.filter((r) => r.priority === 'P0');
 const p0Passed = p0.filter((r) => r.result === '通过').length;
 const notRun = rows.filter((r) => r.result !== '通过' && r.result !== '失败');
 const failed = rows.filter((r) => r.result === '失败');
+// 在交互原型上执行（ENV_TYPE=原型）时给原型验证结论，失败原因由执行 Agent 判断
+const onPrototype = process.env.ENV_TYPE === '原型';
 let verdict;
-if (p0.some((r) => r.result === '失败')) verdict = '不建议上线';
+if (onPrototype) {
+  if (failed.length) verdict = `原型验证：有 ${failed.length} 处不一致`;
+  else if (notRun.length) verdict = '原型验证：无法判定';
+  else verdict = '原型验证：一致';
+} else if (p0.some((r) => r.result === '失败')) verdict = '不建议上线';
 else if (p0.some((r) => r.result !== '通过')) verdict = '无法判定';
 else if (failed.length || notRun.length) verdict = '有条件上线';
 else verdict = '建议上线';
-const verdictBasis = `P0 共 ${p0.length} 条，通过 ${p0Passed}；失败 ${failed.length} 条；未执行的用例 ${notRun.length} 条`;
+const verdictBasis = onPrototype
+  ? `共 ${rows.length} 条，通过 ${count('通过')}；失败 ${failed.length} 条${failed.length ? '，原因待判断（原型、用例或 PRD）' : ''}；未执行 ${notRun.length} 条`
+  : `P0 共 ${p0.length} 条，通过 ${p0Passed}；失败 ${failed.length} 条；未执行的用例 ${notRun.length} 条`;
 const todo = [...failed.map((r) => `${r.id} 失败`), ...notRun.map((r) => `${r.id} ${r.result}`)].join('；');
 
 const md = [
   '## 测试结果', '',
   `- 来源：Playwright 报告 ${path.basename(input)}`,
   `- 执行时间：${report.stats && report.stats.startTime ? report.stats.startTime : ''}`, '',
-  `**上线结论（初判，待按缺陷严重程度复核）：${verdict}**`,
+  onPrototype ? `**${verdict}**` : `**上线结论（初判，待按缺陷严重程度复核）：${verdict}**`,
   `- 依据：${verdictBasis}`,
-  ...(todo ? [`- 上线前要确认：${todo}`] : []), '',
+  ...(todo ? [`- ${onPrototype ? '要处理' : '上线前要确认'}：${todo}`] : []), '',
   '| 用例编号 | 关联功能 | 优先级 | 结果 | 实际结果 | 证据 | 备注 |',
   '| --- | --- | --- | --- | --- | --- | --- |',
   ...rows.map((r) => `| ${r.id} | ${r.feature} | ${r.priority} | ${r.result} | ${esc(r.actual)} | ${r.evidence || '—'} | ${r.failedAt && r.result !== '通过' ? '失败于 ' + r.failedAt : ''} |`),

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION_FILES = [ROOT / "skills" / name / "VERSION" for name in ("caffrey-prd-plus", "caffrey-test-runner")]
+VERSION_FILES = [ROOT / "skills" / name / "VERSION" for name in ("caffrey-prd-plus", "caffrey-test-runner", "caffrey-prototype")]
 MANIFESTS = [
     ROOT / ".claude-plugin" / "plugin.json",
     ROOT / ".cursor-plugin" / "plugin.json",

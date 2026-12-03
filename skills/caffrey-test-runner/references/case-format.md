@@ -10,7 +10,7 @@ meta:
   target: Web                     # 被测端：Web / H5 / 小程序 / App / Mac / Windows / API
 
 env:                              # 执行前由用户填写，用例中用 ${名称} 引用
-  ENV_TYPE: 测试                  # 测试 / 预发 / 生产
+  ENV_TYPE: 测试                  # 原型 / 测试 / 预发 / 生产；原型指 caffrey-prototype 生成的交互原型
   ENTRY: ""                       # Web 填网址；App 填包名或安装包路径；小程序填项目路径；桌面应用填应用名称
   PAGES: {}                       # 可选：页面名 → 网址，如 { 咨询师列表: /counselors }，open 页面时直接打开
   USER_A: { account: "", password: "" }

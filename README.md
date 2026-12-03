@@ -9,6 +9,7 @@
 - **迭代 PRD**：按版本号规则修改已有 PRD，自动记录变更、在正文标记改动、提醒需要重新确认的人。
 - **检查 PRD**：检查核对已有 PRD，包括别人写的、其他格式的。按完整性、确定性、一致性、可测试性出检查报告，给出能否进入开发的结论；你确认后再出修订版。
 - **拆用户故事**：按功能编号拆成“作为……我想要……以便……”的用户故事和验收条件。
+- **交互原型**（技能 `caffrey-prototype`）：根据 PRD、一句话或截图生成像真产品一样能操作的单文件 HTML 原型：页面跳转与返回、弹窗、表单填写与校验提示、筛选、提交成功或失败、空状态等数据场景切换，浏览器直接打开。元素按测试用例的写法命名，开发前就能用测试技能在原型上跑用例，验证 PRD 和用例。
 - **执行测试**（技能 `caffrey-test-runner`）：开发完成后提供被测地址，按 YAML 用例逐条执行，截图留证，给出上线结论（建议上线 / 有条件上线 / 不建议上线 / 无法判定），输出结果表和缺陷单，支持只重跑失败用例、转成 Playwright 脚本做自动化回归。Web 端开箱可用；App、Mac / Windows 应用、小程序附执行指南。
 - **生成测试用例和测试方案**：PRD 定稿后，或给出一份已有 PRD，先列出影响测试的缺口请你确认，再按验收标准和字段表生成：可粘贴到飞书表格的用例、测试 agent 能直接逐条执行的 YAML 用例，以及交给测试 agent 的测试方案。
 
@@ -32,7 +33,7 @@
 
 ## 安装
 
-仓库包含两个技能：`caffrey-prd-plus`（写 PRD）和 `caffrey-test-runner`（执行测试）。推荐一键安装（需要 git），两个技能会同时装到 Claude Code、Codex、Cursor、DeepSeek Harness、Grok Build、WorkBuddy：
+仓库包含三个技能：`caffrey-prd-plus`（写 PRD）、`caffrey-prototype`（交互原型）和 `caffrey-test-runner`（执行测试）。推荐一键安装（需要 git），三个技能会同时装到 Claude Code、Codex、Cursor、DeepSeek Harness、Grok Build、WorkBuddy：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Caffrey-Li/caffrey-prd-plus/main/scripts/install.sh | bash
@@ -67,6 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/Caffrey-Li/caffrey-prd-plus/main/sc
 - `bundle-lite-filter/`：精简版需求的全包交付样例（页面、线框图和流程图 PNG、HTML 预览、manifest、导入说明）
 - `demo/`：可以直接试跑测试技能的演示页面、填好环境的用例、转好的 Playwright 脚本和一份执行结果样例
 - `prototype-psych-booking.html`：同一个需求的原型图样例（用浏览器打开）
+- `prototype-interactive-lite-filter.html`：按精简版示例 PRD 做的交互原型（用浏览器打开）；`demo/` 中的 7 条测试用例可以直接在它上面执行
 - `example-plane-overview.md`：新产品模式的产品总纲（类似 Plane 的项目协同工具）
 
 ## 目录结构
@@ -93,6 +95,11 @@ skills/caffrey-prd-plus/      技能文件夹（安装这个）
     test-cases.md             测试用例（飞书表格 + 可执行 YAML）
     test-plan.md              交给测试 agent 的测试方案
   VERSION                     当前版本号
+skills/caffrey-prototype/     交互原型技能
+  SKILL.md                    工作流程：读材料 → 交互清单确认 → 生成 → 检查 → 交付
+  references/                 交互规范、视觉规范、可测试约定
+  assets/template.html        原型框架模板：复制后只改配置
+  scripts/check_prototype.py  原型检查脚本
 skills/caffrey-test-runner/   测试执行技能
   SKILL.md                    执行流程与铁律
   references/                 用例格式、Web / App / 桌面 / 小程序执行指南、结果与缺陷单格式、转 Playwright 脚本

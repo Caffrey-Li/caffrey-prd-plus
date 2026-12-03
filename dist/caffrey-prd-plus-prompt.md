@@ -1,5 +1,5 @@
 <!-- 本文件由 scripts/build_single.py 自动生成，请勿直接修改 -->
-# caffrey-prd-plus 单文件版 v0.12.1
+# caffrey-prd-plus 单文件版 v0.13.0
 
 使用说明（写给 AI）：这是 caffrey-prd-plus 技能的单文件版本。下文中提到的
 `references/xxx.md` 文件，都已按「=== 文件：references/xxx.md ===」的分隔标题
@@ -15,7 +15,7 @@
 
 所有输出使用中文。所有引用的文件路径都相对于本 SKILL.md 所在目录。
 
-## 七种模式
+## 八种模式
 
 根据用户的话判断进入哪种模式；判断不了就问一句。
 
@@ -27,7 +27,8 @@
 | 检查 PRD | “检查一下这个 PRD”“评审 / 核对这份 PRD”“这个 PRD 有什么问题” | `references/prd-review.md`：先出检查报告，确认后再出修订版 |
 | 拆用户故事 | “拆成用户故事”“拆一下需求” | `references/user-stories.md` |
 | 生成测试用例 | “出测试用例”“出测试方案”“根据这份 PRD 出用例” | `references/test-cases.md`、`references/test-plan.md`：PRD 可以是本技能写的定稿，也可以是已有的其他格式；先列影响测试的缺口确认，再输出表格、可执行 YAML 和 Agent 测试方案 |
-| 出原型图 | “出原型图”“画个原型”“做个能点的原型” | `references/prototype.md`：只在用户要求时出 |
+| 出原型图 | “出原型图”“画个原型图” | `references/prototype.md`：所有页面平铺在一张画布上，只在用户要求时出 |
+| 交互原型 | “做个能操作的原型”“交互原型”“做个 demo” | 交给 caffrey-prototype 技能；没有安装时说明并按 `references/prototype.md` 出原型图 |
 
 ## 版本检查（每个对话只做一次）
 
@@ -153,7 +154,7 @@ PRD 是开发和测试照着执行的最终文档，**正文里不能出现任�
 - 只要文本：在对话中输出完整 PRD；单条消息放不下时按章节分多条，每条开头写“续 2/3”。
 - 全包：按 `references/bundle.md` 生成并验证完整压缩包；只有 Markdown、Mermaid 源码或缺少交互预览时不能称为全包。
 - PRD 之后不附自检结果和问题清单。
-- 用户要求原型图时，按 `references/prototype.md` 出可点击的 HTML 原型，不主动出。
+- 用户要求原型图时，按 `references/prototype.md` 出所有页面平铺的 HTML 原型图，不主动出；要能操作的交互原型时交给 caffrey-prototype。
 
 ## 文件索引
 
@@ -168,7 +169,7 @@ PRD 是开发和测试照着执行的最终文档，**正文里不能出现任�
 | `references/bundle.md` | 全包交付：目录结构、图片、HTML 预览、打包脚本、飞书 Wiki 导入说明 |
 | `scripts/make_bundle.py` | 全包打包脚本：线框图和 Mermaid 图转 PNG、检查图片和链接、生成 HTML 预览和 manifest、打 zip |
 | `assets/IMPORT.md` | 全包中给导入 agent 的说明模板 |
-| `references/prototype.md` | 原型图：用户要求时出的可点击 HTML 原型 |
+| `references/prototype.md` | 原型图：用户要求时出的所有页面平铺的 HTML 原型图 |
 | `references/field-spec.md` | 字段与组件表、页面入口、8.9 字段字典 |
 | `references/types/_index.md` | 20 类需求类型的识别方法与文件对照 |
 | `references/industries/_index.md` | 行业包的识别方法与文件对照 |
@@ -944,7 +945,7 @@ python3 scripts/make_bundle.py 咨询师列表增加只看今天可约-PRD-v1.0
 
 # 原型图
 
-PRD 正文里只放文本线框图（`wireframe.md`）。用户说“出原型图”“画个原型”“做个能点的原型”时，才按本文件出原型图。原型图是 PRD 的附件，**以 PRD 第八章为准**：页面、元素、跳转都来自 8.3 用户路径和 8.4 页面说明，不新增功能。
+PRD 正文里只放文本线框图（`wireframe.md`）。用户说“出原型图”“画个原型图”时，才按本文件出原型图：所有页面平铺在一张画布上，点链接跳到对应页面，用于整体评审。用户要能像真产品一样操作（表单校验、弹窗、数据场景切换、在原型上跑测试用例）时，交给 caffrey-prototype 技能。原型图是 PRD 的附件，**以 PRD 第八章为准**：页面、元素、跳转都来自 8.3 用户路径和 8.4 页面说明，不新增功能。
 
 ## 一、出之前
 

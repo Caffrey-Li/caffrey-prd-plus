@@ -4,7 +4,7 @@
 
 本工具的主格式是开放的 Agent Skills 格式（一个包含 `SKILL.md` 的文件夹），Claude、Codex、Cursor、DeepSeek Harness、Grok、WorkBuddy 都能直接识别。不支持 Skill 的聊天工具使用 `dist/` 下的单文件版。
 
-仓库包含两个技能：`caffrey-prd-plus`（写 PRD）和 `caffrey-test-runner`（执行测试）。一键脚本和插件会同时安装两个；单文件版只包含 `caffrey-prd-plus`。
+仓库包含三个技能：`caffrey-prd-plus`（写 PRD）、`caffrey-prototype`（交互原型）和 `caffrey-test-runner`（执行测试）。一键脚本和插件会同时安装三个；单文件版只包含 `caffrey-prd-plus`。
 
 **每个工具只选一种安装方式**，否则同一个工具里可能出现两个同名技能。
 
@@ -68,7 +68,7 @@ git clone https://github.com/Caffrey-Li/caffrey-prd-plus.git
 cd caffrey-prd-plus
 ```
 
-再按工具复制 `skills/` 下的技能文件夹（下面的命令会同时复制写 PRD 和执行测试两个技能）：
+再按工具复制 `skills/` 下的技能文件夹（下面的命令会同时复制写 PRD、交互原型和执行测试三个技能）：
 
 | 工具 | 命令 |
 | --- | --- |

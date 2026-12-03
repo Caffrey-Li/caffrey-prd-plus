@@ -28,7 +28,7 @@ targets=("$HOME/.agents/skills")
 [ -d "$HOME/.grok" ] && targets+=("$HOME/.grok/skills")
 [ -d "$HOME/.workbuddy" ] && targets+=("$HOME/.workbuddy/skills")
 
-# 安装仓库中的全部技能：caffrey-prd-plus（写 PRD）、caffrey-test-runner（执行测试）
+# 安装仓库中的全部技能：caffrey-prd-plus（写 PRD）、caffrey-prototype（交互原型）、caffrey-test-runner（执行测试）
 for SRC in "$HOME_DIR"/skills/*/; do
   NAME="$(basename "$SRC")"
   for dir in "${targets[@]}"; do
@@ -41,4 +41,4 @@ for SRC in "$HOME_DIR"/skills/*/; do
   done
 done
 
-echo "caffrey-prd-plus v$VERSION 安装完成（含 caffrey-test-runner）。请新开一个对话让新版本生效。"
+echo "caffrey-prd-plus v$VERSION 安装完成（含 caffrey-prototype、caffrey-test-runner）。请新开一个对话让新版本生效。"

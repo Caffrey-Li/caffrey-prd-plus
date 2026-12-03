@@ -11,15 +11,16 @@ from mcp.server.mcpserver.exceptions import ToolError
 ROOT = Path(__file__).resolve().parents[1]
 PRD = ROOT / 'skills' / 'caffrey-prd-plus'
 RUNNER = ROOT / 'skills' / 'caffrey-test-runner'
+PROTOTYPE = ROOT / 'skills' / 'caffrey-prototype'
 mcp = MCPServer('caffrey-prd-plus')
 
 
 def read_reference(path: str) -> str:
     """只读取技能目录下的 Markdown 文件。"""
-    roots = {'prd': PRD, 'runner': RUNNER}
+    roots = {'prd': PRD, 'runner': RUNNER, 'prototype': PROTOTYPE}
     prefix, sep, name = path.partition('/')
     if not sep or prefix not in roots:
-        raise ToolError('路径须以 prd/ 或 runner/ 开头')
+        raise ToolError('路径须以 prd/、runner/ 或 prototype/ 开头')
     root = roots[prefix].resolve()
     target = (root / name).resolve()
     if not target.is_relative_to(root) or target.suffix != '.md' or not target.is_file():
@@ -49,7 +50,7 @@ def get_questions(sections: list[str] | None = None) -> str:
 
 @mcp.tool()
 def get_reference(path: str) -> str:
-    """读取规范，如 prd/references/prd-template.md 或 runner/SKILL.md。"""
+    """读取规范，如 prd/references/prd-template.md、runner/SKILL.md 或 prototype/SKILL.md。"""
     return read_reference(path)
 
 
@@ -116,6 +117,12 @@ def update_prd() -> str:
 def review_prd() -> str:
     """检查核对已有 PRD。"""
     return '请调用 get_reference 读取 prd/references/prd-review.md，按四个维度检查用户提供的 PRD 并输出检查报告；本技能模版写的 PRD 可再调用 check_prd 辅助检查。用户确认后再出修订版。'
+
+
+@mcp.prompt()
+def create_prototype() -> str:
+    """根据 PRD、一句话或截图生成可交互的 HTML 原型。"""
+    return '请调用 get_reference 读取 prototype/SKILL.md、prototype/references/interaction.md、prototype/references/design.md 和 prototype/references/testability.md，先整理交互清单请用户确认，再按模板生成单文件交互原型。模板 HTML 在仓库 skills/caffrey-prototype/assets/template.html。'
 
 
 @mcp.prompt()
